@@ -1,0 +1,324 @@
+<!-- ========================= dashboard.html ========================= -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — Railway Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <script>
+    if (!localStorage.getItem("user")) {
+      window.location.href = "index.html";
+    }
+  </script>
+
+  <div class="container" id="dashboard">
+    <h1 id="dashboardTitle">Dashboard</h1>
+    <button class="btn-primary" style="width:auto; float:right;" onclick="logout()">Logout</button>
+
+    <div class="dashboard">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <button onclick="showSection('trainEnquiry')">Train Enquiry</button>
+        <button onclick="showSection('bookTicket')">Book Ticket</button>
+        <button onclick="showSection('cancelTicket')">Cancel Ticket</button>
+        <button onclick="showSection('viewStatus')">View Ticket Status</button>
+        <button onclick="showSection('bookingHistory')">Booking History</button>
+        <button onclick="showSection('adminPanel')" id="adminBtn" class="hidden">Admin Panel</button>
+      </div>
+
+      <!-- Content Sections -->
+      <div class="content">
+
+        <!-- Train Enquiry -->
+        <div id="trainEnquiry" class="section">
+          <h2>Train Enquiry</h2>
+          <div class="form-group">
+            <label for="source">Source:</label>
+            <select id="source">
+              <option value="">Select Source</option>
+              <option value="Chennai">Chennai</option>
+              <option value="Trichy">Trichy</option>
+              <option value="Madurai">Madurai</option>
+              <option value="Coimbatore">Coimbatore</option>
+              <option value="Bangalore">Bangalore</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="destination">Destination:</label>
+            <select id="destination">
+              <option value="">Select Destination</option>
+              <option value="Chennai">Chennai</option>
+              <option value="Trichy">Trichy</option>
+              <option value="Madurai">Madurai</option>
+              <option value="Coimbatore">Coimbatore</option>
+              <option value="Bangalore">Bangalore</option>
+            </select>
+          </div>
+          <button class="btn-primary" onclick="searchTrains()">Search Trains</button>
+
+          <div id="trainDetails" class="hidden" style="margin-top:20px;">
+            <h3>Available Trains</h3>
+            <div class="booking-details">
+              <p><strong>Train Number:</strong> <span id="trainNumberDisplay"></span></p>
+              <p><strong>Train Name:</strong> <span id="trainNameDisplay"></span></p>
+              <p><strong>Type:</strong> <span id="trainTypeDisplay"></span></p>
+              <p><strong>Source:</strong> <span id="sourceDisplay"></span></p>
+              <p><strong>Destination:</strong> <span id="destinationDisplay"></span></p>
+              <p><strong>Departure:</strong> <span id="departureTimeDisplay"></span></p>
+              <p><strong>Arrival:</strong> <span id="arrivalTimeDisplay"></span></p>
+              <p><strong>Available Classes:</strong> <span id="availableClassesDisplay"></span></p>
+            </div>
+            <button class="btn-primary" style="margin-top:12px;" onclick="showBookingForm()">Book Now</button>
+            <button class="back-btn" onclick="goBackToEnquiry()">Back</button>
+          </div>
+
+          <div id="noTrainsMessage" class="no-trains-message hidden">
+            No trains found for this route.
+            <br><br>
+            <button class="back-btn" style="width:auto; padding:10px 20px;" onclick="goBackToEnquiry()">Back</button>
+          </div>
+        </div>
+
+        <!-- Book Ticket -->
+        <div id="bookTicket" class="section hidden">
+          <h2>Book Ticket</h2>
+          <div class="form-group">
+            <label>Passenger Name:</label>
+            <input type="text" id="passengerName" placeholder="Enter passenger name">
+          </div>
+          <div class="form-group">
+            <label>Phone Number:</label>
+            <input type="tel" id="passengerPhone" maxlength="10" placeholder="Enter 10-digit phone number">
+          </div>
+          <div class="form-group">
+            <label>Coach Type:</label>
+            <select id="coachType" onchange="updateSeatAvailability()">
+              <option value="">Select Class</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Seat Preference:</label>
+            <select id="seatPreference">
+              <option value="Lower">Lower Berth</option>
+              <option value="Middle">Middle Berth</option>
+              <option value="Upper">Upper Berth</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Number of Seats:</label>
+            <input type="number" id="numberOfSeats" min="1" placeholder="Enter seats needed">
+          </div>
+          <div class="form-group">
+            <label>Booking Date:</label>
+            <input type="date" id="bookingDate">
+          </div>
+
+          <!-- Payment Method -->
+          <div class="form-group">
+            <h3>Payment Method</h3>
+            <div class="payment-methods">
+              <div class="payment-method" onclick="selectPaymentMethod('card')">
+                <img src="https://cdn-icons-png.flaticon.com/512/179/179457.png" alt="Card">
+                <span>Credit / Debit Card</span>
+              </div>
+              <div class="payment-method" onclick="selectPaymentMethod('upi')">
+                <img src="https://cdn-icons-png.flaticon.com/512/825/825454.png" alt="UPI">
+                <span>UPI Payment</span>
+              </div>
+              <div class="payment-method" onclick="selectPaymentMethod('netbanking')">
+                <img src="https://cdn-icons-png.flaticon.com/512/2489/2489078.png" alt="Net Banking">
+                <span>Net Banking</span>
+              </div>
+            </div>
+
+            <div id="cardPaymentForm" class="payment-form hidden">
+              <div class="form-group">
+                <label>Card Number</label>
+                <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456">
+              </div>
+              <div class="form-group">
+                <label>Expiry Date</label>
+                <input type="text" id="cardExpiry" placeholder="MM/YY">
+              </div>
+              <div class="form-group">
+                <label>CVV</label>
+                <input type="text" id="cardCvv" placeholder="123">
+              </div>
+              <div class="form-group">
+                <label>Cardholder Name</label>
+                <input type="text" id="cardName" placeholder="Name on card">
+              </div>
+            </div>
+
+            <div id="upiPaymentForm" class="payment-form hidden">
+              <div class="form-group">
+                <label>UPI ID</label>
+                <input type="text" id="upiId" placeholder="yourname@upi">
+              </div>
+            </div>
+
+            <div id="netbankingPaymentForm" class="payment-form hidden">
+              <div class="form-group">
+                <label>Select Bank</label>
+                <select id="bankSelect">
+                  <option value="">Select your bank</option>
+                  <option value="SBI">State Bank of India</option>
+                  <option value="HDFC">HDFC Bank</option>
+                  <option value="ICICI">ICICI Bank</option>
+                  <option value="AXIS">Axis Bank</option>
+                  <option value="BOB">Bank of Baroda</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-primary" onclick="bookTicket()">Book Ticket</button>
+          <button class="back-btn" onclick="goBackToEnquiry()">Back</button>
+        </div>
+
+        <!-- Payment Confirmation -->
+        <div id="paymentConfirmation" class="section hidden">
+          <h2>Payment Successful</h2>
+          <div class="payment-success">
+            <svg viewBox="0 0 24 24" class="success-icon">
+              <path fill="#28a745" d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10s10-4.48,10-10S17.52,2,12,2z M10,17l-5-5l1.41-1.41L10,14.17l7.59-7.59L19,8l-9,9z"/>
+            </svg>
+            <h3>Payment Completed Successfully!</h3>
+            <p>Your payment of ₹<span id="paymentAmount"></span> has been processed.</p>
+            <p>Transaction ID: <span id="transactionId"></span></p>
+            <button class="btn-primary" onclick="completeBooking()">View Ticket Details</button>
+          </div>
+        </div>
+
+        <!-- Cancel Ticket -->
+        <div id="cancelTicket" class="section hidden">
+          <h2>Cancel Ticket</h2>
+          <div class="form-group">
+            <label>Ticket ID:</label>
+            <input type="text" id="ticketID" placeholder="Enter ticket ID">
+          </div>
+          <button class="btn-primary" onclick="cancelTicket()">Cancel Ticket</button>
+          <button class="back-btn" onclick="goBackToDashboard()">Back</button>
+        </div>
+
+        <!-- View Ticket Status -->
+        <div id="viewStatus" class="section hidden">
+          <h2>View Ticket Status</h2>
+          <div class="form-group">
+            <label>Ticket ID:</label>
+            <input type="text" id="ticketIDStatus" placeholder="Enter ticket ID">
+          </div>
+          <button class="btn-primary" onclick="viewTicketStatus()">View Status</button>
+          <div id="statusDetails" class="hidden" style="margin-top:16px;">
+            <h3>Ticket Status</h3>
+            <p><strong>Ticket ID:</strong> <span id="ticketIDDisplay"></span></p>
+            <p><strong>Status:</strong> <span id="ticketStatusDisplay"></span></p>
+          </div>
+          <button class="back-btn" onclick="goBackToDashboard()">Back</button>
+        </div>
+
+        <!-- Booking Confirmation -->
+        <div id="bookingConfirmation" class="section hidden">
+          <h2>Booking Confirmation</h2>
+          <div class="booking-details">
+            <p><strong>Ticket ID:</strong> <span id="finalTicketID"></span></p>
+            <p><strong>Train Name:</strong> <span id="finalTrainName"></span></p>
+            <p><strong>Passenger Name:</strong> <span id="finalPassengerName"></span></p>
+            <p><strong>Phone Number:</strong> <span id="finalPassengerPhone"></span></p>
+            <p><strong>Coach Type:</strong> <span id="finalCoachType"></span></p>
+            <p><strong>Seat Preference:</strong> <span id="finalSeatPreference"></span></p>
+            <p><strong>Source:</strong> <span id="finalSource"></span></p>
+            <p><strong>Destination:</strong> <span id="finalDestination"></span></p>
+            <p><strong>Departure Time:</strong> <span id="finalDepartureTime"></span></p>
+            <p><strong>Arrival Time:</strong> <span id="finalArrivalTime"></span></p>
+            <p><strong>Number of Seats:</strong> <span id="finalNumberOfSeats"></span></p>
+            <p><strong>Booking Date:</strong> <span id="finalBookingDate"></span></p>
+            <p><strong>Total Payment:</strong> ₹<span id="finalPaymentAmount"></span></p>
+          </div>
+          <div class="qr-code">
+            <h3>QR Code</h3>
+            <canvas id="qrCodeCanvas"></canvas>
+          </div>
+          <button class="back-btn" onclick="goBackToDashboard()">Back</button>
+        </div>
+
+        <!-- Booking History -->
+        <div id="bookingHistory" class="section hidden">
+          <h2>Booking History</h2>
+          <button class="delete-history-btn" onclick="deleteAllHistory()">Delete All History</button>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Train Name</th>
+                  <th>Passenger</th>
+                  <th>Coach</th>
+                  <th>Seats</th>
+                  <th>Source</th>
+                  <th>Destination</th>
+                  <th>Date</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="bookingHistoryTable"></tbody>
+            </table>
+          </div>
+          <button class="back-btn" onclick="goBackToDashboard()">Back</button>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="adminPanel" class="section hidden">
+          <h2>Admin Panel</h2>
+          <div class="admin-panel">
+            <h3>Add New Train</h3>
+            <div class="form-group">
+              <label>Train Number:</label>
+              <input type="text" id="newTrainNumber" placeholder="Enter train number">
+            </div>
+            <div class="form-group">
+              <label>Train Name:</label>
+              <input type="text" id="newTrainName" placeholder="Enter train name">
+            </div>
+            <div class="form-group">
+              <label>Train Type:</label>
+              <select id="newTrainType">
+                <option value="Superfast">Superfast</option>
+                <option value="Express">Express</option>
+                <option value="Passenger">Passenger</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Source:</label>
+              <input type="text" id="newTrainSource" placeholder="Enter source station">
+            </div>
+            <div class="form-group">
+              <label>Destination:</label>
+              <input type="text" id="newTrainDestination" placeholder="Enter destination station">
+            </div>
+            <div class="form-group">
+              <label>Departure Time:</label>
+              <input type="time" id="newTrainDeparture">
+            </div>
+            <div class="form-group">
+              <label>Arrival Time:</label>
+              <input type="time" id="newTrainArrival">
+            </div>
+            <button class="btn-primary" onclick="addNewTrain()">Add Train</button>
+          </div>
+          <button class="back-btn" onclick="goBackToDashboard()">Back</button>
+        </div>
+
+      </div><!-- end .content -->
+    </div><!-- end .dashboard -->
+  </div><!-- end .container -->
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <script src="trains.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

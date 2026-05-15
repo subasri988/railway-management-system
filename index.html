@@ -1,0 +1,44 @@
+<!-- ========================= index.html ========================= -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Railway Management System — Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Login Page -->
+  <div class="container" id="loginPage">
+    <h1>Login to Railway Management System</h1>
+    <div class="form-group">
+      <label for="username">Username:</label>
+      <input type="text" id="username" placeholder="Enter your username">
+    </div>
+    <div class="form-group">
+      <label for="password">Password:</label>
+      <input type="password" id="password" placeholder="Enter your password">
+    </div>
+    <button class="btn-primary" onclick="login()">Login</button>
+    <button class="back-btn" style="margin-top:10px;" onclick="showRegisterPage()">Register</button>
+  </div>
+
+  <!-- Register Page -->
+  <div class="container hidden" id="registerPage">
+    <h1>Create Your Account</h1>
+    <div class="form-group">
+      <label for="newUsername">Choose Username:</label>
+      <input type="text" id="newUsername" placeholder="Enter new username">
+    </div>
+    <div class="form-group">
+      <label for="newPassword">Set Password (min 8 chars):</label>
+      <input type="password" id="newPassword" placeholder="Enter new password">
+    </div>
+    <button class="btn-primary" onclick="registerUser()">Register</button>
+    <button class="back-btn" onclick="showLoginPage()">Back to Login</button>
+  </div>
+
+  <script src="auth.js"></script>
+</body>
+</html>
